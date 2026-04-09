@@ -204,12 +204,10 @@
     boot();
   }
 
-  // ── Notion API (via allorigins CORS proxy) ──
+  // ── Notion API via Cloudflare Worker proxy ──
   async function notionFetch(path, options = {}) {
     const token = getToken();
-    const targetUrl = `https://api.notion.com/v1${path}`;
-    // Use allorigins as CORS proxy for browser requests
-    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+    const proxyUrl = `https://wordbank-proxy.dothuydung1401.workers.dev${path}`;
 
     const res = await fetch(proxyUrl, {
       ...options,
