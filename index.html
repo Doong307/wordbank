@@ -95,6 +95,48 @@
   .token-desc { font-size: 13px; color: var(--ink-2); line-height: 1.6; margin-bottom: 16px; }
   .token-steps { font-size: 13px; color: var(--ink-2); line-height: 2; margin-bottom: 16px; }
   .token-steps a { color: var(--accent); }
+
+  /* ── Review ── */
+  .review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .review-title { font-family: 'DM Serif Display', serif; font-size: 18px; }
+  .review-progress { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+  .progress-bar-wrap { height: 3px; background: var(--paper-3); border-radius: 2px; margin-bottom: 24px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--ink); border-radius: 2px; transition: width .4s ease; }
+  .flashcard-wrap { perspective: 1000px; margin-bottom: 20px; cursor: pointer; }
+  .flashcard { position: relative; width: 100%; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.4,0,.2,1); min-height: 260px; }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--radius); border: 1px solid var(--paper-3); display: flex; flex-direction: column; padding: 28px 24px; }
+  .card-front { background: white; align-items: center; justify-content: center; text-align: center; }
+  .card-back { background: var(--paper); transform: rotateY(180deg); }
+  .card-word { font-family: 'DM Serif Display', serif; font-size: 32px; color: var(--ink); line-height: 1.15; margin-bottom: 8px; }
+  .card-source { font-size: 12px; color: var(--ink-3); }
+  .card-tap-hint { font-size: 12px; color: var(--ink-3); margin-top: 20px; }
+  .card-back-label { font-size: 10px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+  .card-back-viet { font-size: 15px; color: var(--accent); font-weight: 500; margin-bottom: 14px; }
+  .card-back-def { font-size: 14px; color: var(--ink); line-height: 1.6; margin-bottom: 12px; }
+  .card-back-example { font-size: 13px; color: var(--ink-2); font-style: italic; line-height: 1.55; padding-top: 10px; border-top: 1px solid var(--paper-3); }
+  .rating-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
+  .rating-btn { padding: 10px 4px 8px; border: 1px solid var(--paper-3); border-radius: var(--radius-sm); background: white; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; cursor: pointer; transition: transform .1s, opacity .15s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .rating-btn:active { transform: scale(0.96); opacity: .8; }
+  .rating-btn .rb-interval { font-size: 10px; color: var(--ink-3); font-weight: 400; }
+  .rating-btn.forgot  { border-color: var(--accent-light); background: var(--accent-light); color: var(--accent); }
+  .rating-btn.hard    { border-color: var(--amber-light); background: var(--amber-light); color: var(--amber); }
+  .rating-btn.good    { border-color: #d4eadc; background: #d4eadc; color: var(--green); }
+  .rating-btn.easy    { border-color: #c8dff5; background: #c8dff5; color: #1a5fa8; }
+  .rating-hint { font-size: 12px; color: var(--ink-3); text-align: center; margin-top: 12px; }
+  .review-empty { text-align: center; padding: 60px 20px 40px; }
+  .review-empty-icon { font-family: 'DM Serif Display', serif; font-size: 48px; font-style: italic; color: var(--paper-3); margin-bottom: 16px; }
+  .review-empty-title { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 8px; }
+  .review-empty-sub { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .review-empty-next { font-size: 13px; color: var(--ink-3); margin-top: 16px; }
+  .session-done { text-align: center; padding: 40px 20px; }
+  .session-done-title { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 8px; }
+  .session-done-sub { font-size: 14px; color: var(--ink-2); line-height: 1.6; margin-bottom: 24px; }
+  .session-stats { display: flex; justify-content: center; gap: 24px; margin-bottom: 24px; }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--ink); }
+  .stat-lbl { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+  .restart-btn { display: inline-block; padding: 11px 28px; background: var(--ink); color: var(--paper); border: none; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -110,6 +152,7 @@
 <div class="nav" id="main-nav">
   <button class="nav-btn active" onclick="switchView('add', this)">+ Add</button>
   <button class="nav-btn" onclick="switchView('list', this)">My words</button>
+  <button class="nav-btn" id="review-nav-btn" onclick="switchView('review', this)">Review <span id="due-badge"></span></button>
 </div>
 
 <!-- TOKEN SETUP SCREEN -->
@@ -166,6 +209,11 @@
     <div class="skeleton" style="height:64px;opacity:.7"></div>
     <div class="skeleton" style="height:64px;opacity:.4"></div>
   </div>
+</div>
+
+<!-- ── REVIEW VIEW ── -->
+<div id="view-review" class="view">
+  <div id="review-content"></div>
 </div>
 
 <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
@@ -294,6 +342,166 @@
     document.getElementById('view-' + name).classList.add('active');
     btn.classList.add('active');
     if (name === 'list') renderList();
+    if (name === 'review') startReview();
+  }
+
+  // ── SM-2 Algorithm ──
+  function sm2(card, rating) {
+    // rating: 1=forgot, 2=hard, 3=good, 4=easy
+    let { interval, easeFactor, repetitions } = card;
+    easeFactor = easeFactor || 2.5;
+
+    if (rating === 1) {
+      repetitions = 0; interval = 0;
+    } else {
+      if (repetitions === 0)      interval = 1;
+      else if (repetitions === 1) interval = 6;
+      else                        interval = Math.round(interval * easeFactor);
+
+      if (rating === 2) easeFactor = Math.max(1.3, easeFactor - 0.15);
+      else if (rating === 4) easeFactor = easeFactor + 0.1;
+      repetitions += 1;
+    }
+
+    const next = new Date();
+    next.setDate(next.getDate() + interval);
+    const nextReview = next.toISOString().slice(0, 10);
+    return { interval, easeFactor, repetitions, nextReview };
+  }
+
+  function calcNextLabel(card, rating) {
+    const r = sm2(card, rating);
+    if (r.interval === 0) return 'again today';
+    if (r.interval === 1) return '1 day';
+    if (r.interval < 30)  return r.interval + ' days';
+    return Math.round(r.interval / 30) + ' mo';
+  }
+
+  // ── Review session state ──
+  let reviewQueue = [];
+  let reviewIdx   = 0;
+  let sessionStats = { forgot: 0, hard: 0, good: 0, easy: 0 };
+  let isFlipped = false;
+
+  function startReview() {
+    reviewQueue = cache.filter(c => srsStatus(c) !== 'ok');
+    // shuffle
+    for (let i = reviewQueue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [reviewQueue[i], reviewQueue[j]] = [reviewQueue[j], reviewQueue[i]];
+    }
+    reviewIdx = 0;
+    sessionStats = { forgot: 0, hard: 0, good: 0, easy: 0 };
+    isFlipped = false;
+    renderReview();
+  }
+
+  function renderReview() {
+    const el = document.getElementById('review-content');
+    const total = reviewQueue.length;
+
+    if (total === 0) {
+      const nextCard = cache.filter(c => c.nextReview).sort((a,b) => new Date(a.nextReview)-new Date(b.nextReview))[0];
+      const nextMsg = nextCard ? 'Next card due: ' + fmtDate(nextCard.nextReview) : '';
+      el.innerHTML = `<div class="review-empty">
+        <div class="review-empty-icon">✓</div>
+        <div class="review-empty-title">All caught up!</div>
+        <div class="review-empty-sub">No cards due right now. Come back later to keep your streak going.</div>
+        ${nextMsg ? `<div class="review-empty-next">${nextMsg}</div>` : ''}
+      </div>`;
+      return;
+    }
+
+    if (reviewIdx >= total) {
+      const done = sessionStats.forgot + sessionStats.hard + sessionStats.good + sessionStats.easy;
+      el.innerHTML = `<div class="session-done">
+        <div class="session-done-title">Session complete</div>
+        <div class="session-done-sub">You reviewed ${done} card${done!==1?'s':''} this session.</div>
+        <div class="session-stats">
+          <div class="stat-item"><div class="stat-num" style="color:var(--accent)">${sessionStats.forgot}</div><div class="stat-lbl">Forgot</div></div>
+          <div class="stat-item"><div class="stat-num" style="color:var(--amber)">${sessionStats.hard}</div><div class="stat-lbl">Hard</div></div>
+          <div class="stat-item"><div class="stat-num" style="color:var(--green)">${sessionStats.good}</div><div class="stat-lbl">Good</div></div>
+          <div class="stat-item"><div class="stat-num" style="color:#1a5fa8">${sessionStats.easy}</div><div class="stat-lbl">Easy</div></div>
+        </div>
+        <button class="restart-btn" onclick="startReview()">Review again</button>
+      </div>`;
+      return;
+    }
+
+    const card = reviewQueue[reviewIdx];
+    isFlipped = false;
+    const pct = Math.round((reviewIdx / total) * 100);
+
+    el.innerHTML = `
+      <div class="review-header">
+        <div class="review-title">Review</div>
+        <div class="review-progress">${reviewIdx + 1} / ${total}</div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="prog-bar" style="width:${pct}%"></div></div>
+
+      <div class="flashcard-wrap" onclick="flipCard()" id="flashcard-wrap">
+        <div class="flashcard" id="flashcard">
+          <div class="card-face card-front">
+            <div class="card-word">${esc(card.word)}</div>
+            ${card.source ? `<div class="card-source">${esc(card.source)}</div>` : ''}
+            <div class="card-tap-hint">Tap to reveal</div>
+          </div>
+          <div class="card-face card-back">
+            ${card.viet ? `<div class="card-back-label">Vietnamese</div><div class="card-back-viet">${esc(card.viet)}</div>` : ''}
+            ${card.definition ? `<div class="card-back-label">Definition</div><div class="card-back-def">${esc(card.definition)}</div>` : ''}
+            ${card.example ? `<div class="card-back-example">${esc(card.example)}</div>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <div id="rating-section" style="display:none">
+        <div class="rating-row">
+          <button class="rating-btn forgot"  onclick="rateCard(1)">Forgot<span class="rb-interval">${calcNextLabel(card,1)}</span></button>
+          <button class="rating-btn hard"    onclick="rateCard(2)">Hard<span class="rb-interval">${calcNextLabel(card,2)}</span></button>
+          <button class="rating-btn good"    onclick="rateCard(3)">Good<span class="rb-interval">${calcNextLabel(card,3)}</span></button>
+          <button class="rating-btn easy"    onclick="rateCard(4)">Easy<span class="rb-interval">${calcNextLabel(card,4)}</span></button>
+        </div>
+        <div class="rating-hint">How well did you remember?</div>
+      </div>
+    `;
+  }
+
+  function flipCard() {
+    if (isFlipped) return;
+    isFlipped = true;
+    document.getElementById('flashcard').classList.add('flipped');
+    document.getElementById('flashcard-wrap').style.cursor = 'default';
+    setTimeout(() => {
+      document.getElementById('rating-section').style.display = 'block';
+    }, 250);
+  }
+
+  async function rateCard(rating) {
+    const card = reviewQueue[reviewIdx];
+    const labels = ['', 'forgot', 'hard', 'good', 'easy'];
+    sessionStats[labels[rating]]++;
+
+    const updated = { ...card, ...sm2(card, rating) };
+
+    // Update in cache
+    const idx = cache.findIndex(c => c._pageId === card._pageId);
+    if (idx !== -1) cache[idx] = { ...updated, _pageId: card._pageId };
+
+    // Save to Notion in background (don't block UI)
+    notionFetch(`/pages/${card._pageId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ properties: buildProps(updated) })
+    }).catch(() => showToast('Sync failed — will retry'));
+
+    reviewIdx++;
+    renderReview();
+    updateDueBadge();
+  }
+
+  function updateDueBadge() {
+    const due = cache.filter(c => srsStatus(c) !== 'ok').length;
+    const badge = document.getElementById('due-badge');
+    if (badge) badge.textContent = due > 0 ? '· ' + due : '';
   }
 
   const wordInput = document.getElementById('f-word');
@@ -383,7 +591,7 @@
   function hideError(id){document.getElementById(id).classList.remove('show');}
 
   function boot() {
-    loadCards().then(ok => { if(ok) renderList(); });
+    loadCards().then(ok => { if(ok) { renderList(); updateDueBadge(); } });
   }
 
   // ── Init ──
