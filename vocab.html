@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>WordBank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1814;
+    --ink-2: #5a5650;
+    --ink-3: #9a9590;
+    --paper: #f7f4ef;
+    --paper-2: #edeae3;
+    --paper-3: #e2ded5;
+    --accent: #c8452a;
+    --accent-light: #f5e8e4;
+    --green: #2a7a4a;
+    --green-light: #e4f0e9;
+    --amber: #b06a10;
+    --amber-light: #f5ead8;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .wordbank-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: -0.5px;
+  }
+  .wordbank-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .stats-pill {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: var(--paper-2);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .stats-pill span { color: var(--ink); font-weight: 500; }
+
+  /* ── Nav tabs ── */
+  .nav {
+    display: flex;
+    gap: 4px;
+    padding: 16px 20px 0;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 9px 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-3);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .nav-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* ── Views ── */
+  .view { display: none; padding: 20px; }
+  .view.active { display: block; }
+
+  /* ── Add form ── */
+  .form-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--paper-3);
+  }
+  .form-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 5px;
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--paper-3);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s;
+    -webkit-appearance: none;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    border-color: var(--ink);
+    background: white;
+  }
+  .field textarea { resize: none; height: 72px; line-height: 1.5; }
+
+  .word-input-wrap { position: relative; }
+  .word-input-wrap input {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: 400;
+    padding-right: 40px;
+  }
+  .word-clear {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border: none;
+    background: var(--paper-3);
+    border-radius: 50%;
+    color: var(--ink-2);
+    font-size: 14px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .save-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    margin-top: 4px;
+  }
+  .save-btn:active { opacity: .85; transform: scale(0.99); }
+  .save-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .save-feedback {
+    text-align: center;
+    font-size: 13px;
+    color: var(--green);
+    font-weight: 500;
+    height: 20px;
+    margin-top: 10px;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .save-feedback.show { opacity: 1; }
+
+  /* ── List view ── */
+  .list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .list-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+  }
+  .count-badge {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: var(--paper-2);
+    border-radius: 20px;
+    padding: 3px 10px;
+  }
+
+  .search-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    padding: 9px 12px 9px 34px;
+    border: 1px solid var(--paper-3);
+    border-radius: var(--radius-sm);
+    background: var(--paper-2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    -webkit-appearance: none;
+    transition: border-color .15s, background .15s;
+  }
+  .search-input:focus {
+    border-color: var(--ink);
+    background: white;
+  }
+
+  .word-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .word-card {
+    background: white;
+    border: 1px solid var(--paper-3);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color .15s;
+    position: relative;
+  }
+  .word-card:active { background: var(--paper); }
+
+  .wc-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .wc-word {
+    font-family: 'DM Serif Display', serif;
+    font-size: 19px;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .wc-date {
+    font-size: 11px;
+    color: var(--ink-3);
+    font-weight: 400;
+    white-space: nowrap;
+    padding-top: 3px;
+    flex-shrink: 0;
+  }
+  .wc-viet {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+  .wc-def {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-top: 6px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .wc-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .wc-tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    color: var(--ink-2);
+    background: var(--paper-2);
+  }
+
+  /* expanded card */
+  .word-card.expanded .wc-def {
+    -webkit-line-clamp: unset;
+  }
+  .wc-expanded-body {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--paper-2);
+  }
+  .word-card.expanded .wc-expanded-body { display: block; }
+  .wc-section { margin-bottom: 8px; }
+  .wc-section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 3px;
+  }
+  .wc-section-text {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .wc-section-text.example {
+    font-style: italic;
+    color: var(--ink);
+  }
+  .wc-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .wc-action-btn {
+    flex: 1;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--paper-3);
+    background: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background .12s;
+  }
+  .wc-action-btn:active { background: var(--paper-3); }
+  .wc-action-btn.delete {
+    color: var(--accent);
+    border-color: var(--accent-light);
+    background: var(--accent-light);
+  }
+
+  /* srs badge on card */
+  .srs-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .srs-new { background: var(--ink-3); }
+  .srs-due { background: var(--accent); }
+  .srs-ok { background: var(--green); }
+
+  /* ── Empty state ── */
+  .empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--ink-3);
+  }
+  .empty-icon {
+    font-family: 'DM Serif Display', serif;
+    font-size: 40px;
+    font-style: italic;
+    color: var(--paper-3);
+    margin-bottom: 12px;
+  }
+  .empty-msg { font-size: 14px; line-height: 1.6; }
+
+  /* ── Edit modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,24,20,.5);
+    z-index: 100;
+    align-items: flex-end;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--paper);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 20px;
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+  }
+  .modal-close {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: var(--paper-2);
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-2);
+    line-height: 1;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 20px;
+    z-index: 200;
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="wordbank-title">Word<em>Bank</em></div>
+  <div class="stats-pill">
+    <span id="stat-total">0</span> words &nbsp;·&nbsp; <span id="stat-due" style="color:var(--accent)">0</span> due
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="switchView('add')">+ Add</button>
+  <button class="nav-btn" onclick="switchView('list')">My words</button>
+</div>
+
+<!-- ── ADD VIEW ── -->
+<div id="view-add" class="view active">
+  <div class="form-card">
+    <div class="form-title">New word or expression</div>
+
+    <div class="field">
+      <label>Word / Expression</label>
+      <div class="word-input-wrap">
+        <input type="text" id="f-word" placeholder="e.g. at the drop of a hat" autocomplete="off" autocorrect="off" spellcheck="false">
+        <button class="word-clear" id="word-clear-btn" onclick="clearWord()">×</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Definition</label>
+      <textarea id="f-def" placeholder="What does it mean in English?"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Example sentence</label>
+      <textarea id="f-example" placeholder="Show it in context…"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Vietnamese translation</label>
+      <input type="text" id="f-viet" placeholder="Nghĩa tiếng Việt…">
+    </div>
+
+    <div class="field">
+      <label>Context / Source</label>
+      <input type="text" id="f-source" placeholder="e.g. Netflix show, article, conversation">
+    </div>
+
+    <button class="save-btn" id="save-btn" onclick="saveCard()" disabled>Save word</button>
+    <div class="save-feedback" id="save-feedback">Saved!</div>
+  </div>
+</div>
+
+<!-- ── LIST VIEW ── -->
+<div id="view-list" class="view">
+  <div class="list-header">
+    <div class="list-title">My words</div>
+    <div class="count-badge" id="list-count">0 words</div>
+  </div>
+  <div class="search-wrap">
+    <svg class="search-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="13.5" y2="13.5"/></svg>
+    <input type="text" class="search-input" id="search-input" placeholder="Search words…" oninput="renderList()">
+  </div>
+  <div class="word-list" id="word-list"></div>
+</div>
+
+<!-- ── EDIT MODAL ── -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit word</div>
+      <button class="modal-close" onclick="closeModalDirect()">×</button>
+    </div>
+    <div class="field">
+      <label>Word / Expression</label>
+      <div class="word-input-wrap">
+        <input type="text" id="e-word" autocomplete="off" autocorrect="off" spellcheck="false" style="font-family:'DM Serif Display',serif;font-size:20px;">
+      </div>
+    </div>
+    <div class="field"><label>Definition</label><textarea id="e-def"></textarea></div>
+    <div class="field"><label>Example sentence</label><textarea id="e-example"></textarea></div>
+    <div class="field"><label>Vietnamese translation</label><input type="text" id="e-viet"></div>
+    <div class="field"><label>Context / Source</label><input type="text" id="e-source"></div>
+    <button class="save-btn" onclick="saveEdit()">Update word</button>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORE_KEY = 'wordbank_v1';
+  let editingId = null;
+
+  // ── Storage ──
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+    catch { return []; }
+  }
+  function save(cards) {
+    localStorage.setItem(STORE_KEY, JSON.stringify(cards));
+    updateStats();
+  }
+
+  // ── SRS helpers ──
+  function isDue(card) {
+    if (!card.nextReview) return true;
+    return new Date(card.nextReview) <= new Date();
+  }
+  function srsStatus(card) {
+    if (!card.interval) return 'new';
+    if (isDue(card)) return 'due';
+    return 'ok';
+  }
+
+  // ── Stats ──
+  function updateStats() {
+    const cards = load();
+    document.getElementById('stat-total').textContent = cards.length;
+    document.getElementById('stat-due').textContent = cards.filter(c => srsStatus(c) !== 'ok').length;
+    document.getElementById('list-count').textContent =
+      cards.length === 1 ? '1 word' : cards.length + ' words';
+  }
+
+  // ── Nav ──
+  function switchView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    event.target.classList.add('active');
+    if (name === 'list') renderList();
+  }
+
+  // ── Add form ──
+  const wordInput = document.getElementById('f-word');
+  const clearBtn = document.getElementById('word-clear-btn');
+  const saveBtn = document.getElementById('save-btn');
+
+  wordInput.addEventListener('input', () => {
+    clearBtn.style.display = wordInput.value ? 'flex' : 'none';
+    saveBtn.disabled = !wordInput.value.trim();
+  });
+
+  function clearWord() {
+    wordInput.value = '';
+    clearBtn.style.display = 'none';
+    saveBtn.disabled = true;
+    wordInput.focus();
+  }
+
+  function saveCard() {
+    const word = document.getElementById('f-word').value.trim();
+    if (!word) return;
+
+    const card = {
+      id: Date.now().toString(),
+      word,
+      definition: document.getElementById('f-def').value.trim(),
+      example: document.getElementById('f-example').value.trim(),
+      viet: document.getElementById('f-viet').value.trim(),
+      source: document.getElementById('f-source').value.trim(),
+      createdAt: new Date().toISOString(),
+      interval: 0,
+      easeFactor: 2.5,
+      repetitions: 0,
+      nextReview: null,
+    };
+
+    const cards = load();
+    cards.unshift(card);
+    save(cards);
+
+    // Reset form
+    ['f-word','f-def','f-example','f-viet','f-source'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    clearBtn.style.display = 'none';
+    saveBtn.disabled = true;
+
+    const fb = document.getElementById('save-feedback');
+    fb.classList.add('show');
+    setTimeout(() => fb.classList.remove('show'), 2000);
+    showToast('Word saved!');
+  }
+
+  // ── List ──
+  function renderList() {
+    const q = document.getElementById('search-input').value.trim().toLowerCase();
+    let cards = load();
+    if (q) cards = cards.filter(c =>
+      c.word.toLowerCase().includes(q) ||
+      (c.definition || '').toLowerCase().includes(q) ||
+      (c.viet || '').toLowerCase().includes(q) ||
+      (c.source || '').toLowerCase().includes(q)
+    );
+
+    const list = document.getElementById('word-list');
+    if (!cards.length) {
+      list.innerHTML = `<div class="empty">
+        <div class="empty-icon">∅</div>
+        <div class="empty-msg">${q ? 'No words match your search.' : 'No words yet.<br>Add your first one!'}</div>
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = cards.map(card => {
+      const status = srsStatus(card);
+      const dotClass = status === 'new' ? 'srs-new' : status === 'due' ? 'srs-due' : 'srs-ok';
+      const dotTitle = status === 'new' ? 'New' : status === 'due' ? 'Due for review' : 'Learned';
+      const dateStr = fmtDate(card.createdAt);
+
+      return `<div class="word-card" id="card-${card.id}" onclick="toggleCard('${card.id}')">
+        <div class="wc-top">
+          <div>
+            <div class="wc-word">${esc(card.word)}</div>
+            ${card.viet ? `<div class="wc-viet">${esc(card.viet)}</div>` : ''}
+          </div>
+          <div class="wc-date">${dateStr}</div>
+        </div>
+        ${card.definition ? `<div class="wc-def">${esc(card.definition)}</div>` : ''}
+        <div class="wc-tags">
+          <span class="wc-tag"><span class="srs-dot ${dotClass}"></span>${dotTitle}</span>
+          ${card.source ? `<span class="wc-tag">${esc(card.source)}</span>` : ''}
+        </div>
+        <div class="wc-expanded-body">
+          ${card.example ? `<div class="wc-section">
+            <div class="wc-section-label">Example</div>
+            <div class="wc-section-text example">${esc(card.example)}</div>
+          </div>` : ''}
+          ${card.definition ? `<div class="wc-section">
+            <div class="wc-section-label">Definition</div>
+            <div class="wc-section-text">${esc(card.definition)}</div>
+          </div>` : ''}
+          <div class="wc-actions">
+            <button class="wc-action-btn" onclick="openEdit(event,'${card.id}')">Edit</button>
+            <button class="wc-action-btn delete" onclick="deleteCard(event,'${card.id}')">Delete</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function toggleCard(id) {
+    document.getElementById('card-' + id).classList.toggle('expanded');
+  }
+
+  // ── Edit ──
+  function openEdit(e, id) {
+    e.stopPropagation();
+    const cards = load();
+    const card = cards.find(c => c.id === id);
+    if (!card) return;
+    editingId = id;
+    document.getElementById('e-word').value = card.word;
+    document.getElementById('e-def').value = card.definition || '';
+    document.getElementById('e-example').value = card.example || '';
+    document.getElementById('e-viet').value = card.viet || '';
+    document.getElementById('e-source').value = card.source || '';
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+
+  function saveEdit() {
+    const cards = load();
+    const idx = cards.findIndex(c => c.id === editingId);
+    if (idx === -1) return;
+    cards[idx].word = document.getElementById('e-word').value.trim();
+    cards[idx].definition = document.getElementById('e-def').value.trim();
+    cards[idx].example = document.getElementById('e-example').value.trim();
+    cards[idx].viet = document.getElementById('e-viet').value.trim();
+    cards[idx].source = document.getElementById('e-source').value.trim();
+    save(cards);
+    closeModalDirect();
+    renderList();
+    showToast('Word updated');
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModalDirect();
+  }
+  function closeModalDirect() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    editingId = null;
+  }
+
+  // ── Delete ──
+  function deleteCard(e, id) {
+    e.stopPropagation();
+    const cards = load().filter(c => c.id !== id);
+    save(cards);
+    renderList();
+    showToast('Word deleted');
+  }
+
+  // ── Helpers ──
+  function esc(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    const now = new Date();
+    const diff = Math.floor((now - d) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    if (diff < 7) return diff + 'd ago';
+    return d.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ── Init ──
+  updateStats();
+</script>
+</body>
+</html>
